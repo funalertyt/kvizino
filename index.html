@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Kviz iz Upravljanja Rizicima i Osiguranja</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #f5f5f5;
+            --container-bg: white;
+            --text-color: #333;
+            --primary-color: #3498db;
+            --secondary-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --info-color: #9b59b6;
+            --border-color: #ddd;
+            --question-bg: #f8f9fa;
+            --option-bg: white;
+            --option-selected: #d4edda;
+            --option-correct: #4CAF50;
+            --option-incorrect: #e74c3c;
+            --shadow: 0 4px 20px rgba(0,0,0,0.1);
+            --transition: all 0.3s ease;
+        }
+
+        .night-mode {
+            --bg-color: #121212;
+            --container-bg: #1e1e1e;
+            --text-color: #f0f0f0;
+            --primary-color: #2980b9;
+            --secondary-color: #27ae60;
+            --danger-color: #c0392b;
+            --warning-color: #d68910;
+            --info-color: #8e44ad;
+            --border-color: #444;
+            --question-bg: #2d2d2d;
+            --option-bg: #252525;
+            --option-selected: #2e7d32;
+            --option-correct: #388E3C;
+            --option-incorrect: #c62828;
+            --shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 15px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            transition: var(--transition);
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        
+        body.quiz-active {
+            padding: 0;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        }
+        
+        .container {
+            background-color: var(--container-bg);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            min-height: calc(100vh - 30px);
+            position: relative;
+            transition: var(--transition);
+            max-width: 100%;
+            overflow: hidden;
+        }
+        
+        body.quiz-active .container {
+            border-radius: 0;
+            min-height: 100vh;
+            padding: 15px;
+        }
+        
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            padding: 0 10px;
+        }
+        
+        h2 {
+            color: var(--text-color);
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+        
+        h3 {
+            color: var(--text-color);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        #startScreen {
+            text-align: center;
+            padding: 20px 10px;
+        }
+        
+        #quizContainer {
+            display: none;
+        }
+        
+        .question-container {
+            display: none;
+            height: 100%;
+        }
+        
+        .question-container.active {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .question {
+            margin-bottom: 20px;
+            padding: 20px;
+            background-color: var(--question-bg);
+            border-radius: 15px;
+            border-left: 5px solid var(--primary-color);
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        .question-number {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .question-text {
+            font-size: 1.2rem;
+            line-height: 1.5;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+        }
+        
+        .options {
+            margin-top: 15px;
+            flex-shrink: 0;
+        }
+        
+        .option {
+            margin: 10px 0;
+            padding: 15px;
+            background-color: var(--option-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option:active {
+            transform: scale(0.98);
+        }
+        
+        .option.selected {
+            background-color: var(--option-selected);
+            border-color: var(--secondary-color);
+            color: var(--text-color);
+        }
+        
+        .option.correct {
+            background-color: var(--option-correct);
+            border-color: var(--option-correct);
+            color: white;
+        }
+        
+        .option.incorrect {
+            background-color: var(--option-incorrect);
+            border-color: var(--option-incorrect);
+            color: white;
+        }
+        
+        .true-false {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            flex-shrink: 0;
+        }
+        
+        .tf-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 20px;
+            text-align: center;
+            background-color: var(--option-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: var(--transition);
+            font-size: 1.1rem;
+        }
+        
+        .tf-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .tf-btn.selected {
+            background-color: var(--option-selected);
+            border-color: var(--secondary-color);
+        }
+        
+        .tf-btn.correct {
+            background-color: var(--option-correct);
+            border-color: var(--option-correct);
+            color: white;
+        }
+        
+        .tf-btn.incorrect {
+            background-color: var(--option-incorrect);
+            border-color: var(--option-incorrect);
+            color: white;
+        }
+        
+        button {
+            padding: 15px 25px;
+            margin: 8px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: var(--transition);
+            min-width: 140px;
+            font-weight: 600;
+            -webkit-appearance: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        button:active {
+            transform: scale(0.95);
+        }
+        
+        button:hover:not(:disabled) {
+            opacity: 0.9;
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        #restartBtn {
+            background-color: var(--danger-color);
+        }
+        
+        #submitBtn {
+            background-color: var(--secondary-color);
+        }
+        
+        #skipBtn {
+            background-color: var(--warning-color);
+        }
+        
+        #hintBtn {
+            background-color: var(--info-color);
+        }
+        
+        #results {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            margin-top: 20px;
+            background-color: var(--question-bg);
+            border-radius: 15px;
+        }
+        
+        #score {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--secondary-color);
+            margin: 20px 0;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .nav-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            gap: 10px;
+        }
+        
+        .timer {
+            text-align: center;
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: var(--text-color);
+            opacity: 0.8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .progress-container {
+            width: 100%;
+            background-color: var(--border-color);
+            border-radius: 10px;
+            margin: 15px 0;
+            height: 12px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+        
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            color: var(--text-color);
+            font-weight: bold;
+        }
+        
+        .question-counter {
+            text-align: center;
+            margin-top: 10px;
+            color: var(--text-color);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* Header Controls */
+        .header-controls {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+        
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 18px;
+        }
+        
+        .icon-btn:active {
+            transform: scale(0.9);
+        }
+        
+        .icon-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Feedback za odgovore */
+        .feedback {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            text-align: center;
+            animation: slideIn 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .feedback.correct {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: var(--option-correct);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+        
+        .feedback.incorrect {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: var(--option-incorrect);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+        }
+
+        /* Score indicator */
+        .score-indicator {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: var(--container-bg);
+            padding: 10px 15px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            font-weight: bold;
+            display: none;
+            z-index: 99;
+            backdrop-filter: blur(10px);
+        }
+        
+        .quiz-active .score-indicator {
+            display: block;
+        }
+        
+        .score-indicator .correct-count {
+            color: var(--option-correct);
+        }
+        
+        .score-indicator .incorrect-count {
+            color: var(--option-incorrect);
+        }
+        
+        .score-indicator .skipped-count {
+            color: var(--warning-color);
+        }
+
+        /* Statistics */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-box {
+            background: var(--question-bg);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .stat-correct .stat-number {
+            color: var(--option-correct);
+        }
+        
+        .stat-incorrect .stat-number {
+            color: var(--option-incorrect);
+        }
+        
+        .stat-skipped .stat-number {
+            color: var(--warning-color);
+        }
+        
+        .stat-time .stat-number {
+            color: var(--primary-color);
+        }
+
+        /* Question review */
+        .question-review {
+            margin-top: 20px;
+            text-align: left;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .review-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: var(--question-bg);
+            border-radius: 10px;
+            border-left: 4px solid var(--border-color);
+        }
+        
+        .review-item.correct {
+            border-left-color: var(--option-correct);
+        }
+        
+        .review-item.incorrect {
+            border-left-color: var(--option-incorrect);
+        }
+        
+        .review-item.skipped {
+            border-left-color: var(--warning-color);
+        }
+        
+        .review-question {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .review-answer {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background: var(--container-bg);
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-content h2 {
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+        
+        .modal-content ul {
+            padding-left: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .modal-content li {
+            margin-bottom: 10px;
+        }
+        
+        .close-modal {
+            display: block;
+            margin: 0 auto;
+            padding: 12px 30px;
+        }
+
+        /* Hint system */
+        .hint-container {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(155, 89, 182, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid var(--info-color);
+            display: none;
+        }
+        
+        .hint-container.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .hint-title {
+            color: var(--info-color);
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .hint-content {
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        /* Question list modal */
+        .question-list {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .question-item {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+            transition: var(--transition);
+            background: var(--border-color);
+            color: var(--text-color);
+        }
+        
+        .question-item:hover {
+            transform: scale(1.1);
+        }
+        
+        .question-item.current {
+            background: var(--primary-color);
+            color: white;
+            box-shadow: 0 0 10px var(--primary-color);
+        }
+        
+        .question-item.answered {
+            background: var(--option-correct);
+            color: white;
+        }
+        
+        .question-item.incorrect {
+            background: var(--option-incorrect);
+            color: white;
+        }
+        
+        .question-item.skipped {
+            background: var(--warning-color);
+            color: white;
+        }
+        
+        .question-item.marked {
+            background: var(--info-color);
+            color: white;
+        }
+
+        /* Bookmark button */
+        .bookmark-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: var(--warning-color);
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 1;
+        }
+        
+        .bookmark-btn.active {
+            color: var(--warning-color);
+        }
+
+        /* Strelica za nazad */
+        .back-home {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            z-index: 100;
+        }
+
+        /* Responsive styles */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            body.quiz-active {
+                padding: 0;
+            }
+            
+            .container {
+                padding: 15px;
+                border-radius: 15px;
+            }
+            
+            body.quiz-active .container {
+                padding: 15px;
+                border-radius: 0;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+                margin-bottom: 15px;
+                padding-top: 10px;
+            }
+            
+            .question {
+                padding: 15px;
+                min-height: 200px;
+            }
+            
+            .question-text {
+                font-size: 1.1rem;
+            }
+            
+            .option {
+                padding: 15px;
+                font-size: 1rem;
+                margin: 8px 0;
+            }
+            
+            .tf-btn {
+                padding: 18px;
+                font-size: 1rem;
+                min-width: calc(50% - 10px);
+            }
+            
+            button {
+                padding: 15px 20px;
+                font-size: 16px;
+                min-width: 120px;
+                margin: 5px;
+                flex: 1;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .nav-controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .nav-controls button {
+                width: 100%;
+            }
+            
+            .true-false {
+                flex-direction: row;
+                gap: 10px;
+            }
+            
+            .header-controls {
+                top: 10px;
+                right: 10px;
+            }
+            
+            .score-indicator {
+                top: 10px;
+                left: 10px;
+                font-size: 0.9rem;
+                padding: 8px 12px;
+            }
+            
+            .question-list {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.3rem;
+            }
+            
+            .question {
+                padding: 12px;
+                min-height: 220px;
+            }
+            
+            .question-number {
+                font-size: 0.9rem;
+            }
+            
+            .question-text {
+                font-size: 1rem;
+            }
+            
+            .progress-container {
+                height: 10px;
+            }
+            
+            #score {
+                font-size: 36px;
+            }
+            
+            .tf-btn {
+                min-width: 100%;
+            }
+            
+            button {
+                padding: 14px 18px;
+                font-size: 15px;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .icon-btn {
+                width: 35px;
+                height: 35px;
+                font-size: 16px;
+            }
+            
+            .question-list {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .question-item {
+                width: 35px;
+                height: 35px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-height: 700px) {
+            .question {
+                min-height: 150px;
+            }
+            
+            .question-text {
+                font-size: 1rem;
+            }
+            
+            .option, .tf-btn {
+                padding: 12px;
+            }
+        }
+
+        /* Poboljšanja za iOS/Safari */
+        @supports (-webkit-touch-callout: none) {
+            body {
+                height: -webkit-fill-available;
+            }
+            
+            .container {
+                min-height: -webkit-fill-available;
+            }
+            
+            button, .option, .tf-btn {
+                cursor: default;
+            }
+            
+            button:hover, .option:hover, .tf-btn:hover {
+                opacity: 1;
+            }
+            
+            button:active, .option:active, .tf-btn:active {
+                opacity: 0.8;
+            }
+        }
+
+        /* Animacije */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .option.correct, .tf-btn.correct {
+            animation: pulse 0.5s ease;
+        }
+        
+        .option.incorrect, .tf-btn.incorrect {
+            animation: pulse 0.5s ease;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .score-indicator {
+            animation: bounce 2s infinite;
+        }
+
+        /* Loader */
+        .loader {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Score Indicator -->
+    <div class="score-indicator">
+        <span class="correct-count">✓ <span id="correctCount">0</span></span> | 
+        <span class="incorrect-count">✗ <span id="incorrectCount">0</span></span> | 
+        <span class="skipped-count">? <span id="skippedCount">0</span></span>
+    </div>
+
+    <!-- Modal za pravila -->
+    <div class="modal" id="rulesModal" style="display: none;">
+        <div class="modal-content">
+            <h2><i class="fas fa-info-circle"></i> Pravila kviza</h2>
+            <ul>
+                <li>Kviz sadrži 20 nasumičnih pitanja od 91 dostupnog</li>
+                <li>Postoje dva tipa pitanja: multiple choice i true/false</li>
+                <li>Nakon odabira odgovora, odmah se prikazuje da li je tačan</li>
+                <li>Možeš preskočiti pitanje i vratiti mu se kasnije</li>
+                <li>Svako pitanje ima hint koji možeš iskoristiti</li>
+                <li>Možeš bookmark-ovati pitanja za kasniji pregled</li>
+                <li>Na kraju dobijaš detaljan pregled svih pitanja</li>
+                <li>Možeš restartovati kviz za nova nasumična pitanja</li>
+                <li>Noćni mod je dostupan za bolje iskustvo naveče</li>
+            </ul>
+            <button class="close-modal" id="closeRulesBtn">Zatvori</button>
+        </div>
+    </div>
+
+    <!-- Modal za listu pitanja -->
+    <div class="modal" id="questionListModal" style="display: none;">
+        <div class="modal-content">
+            <h2><i class="fas fa-list-ol"></i> Lista pitanja</h2>
+            <p>Klikni na bilo koje pitanje da direktno pređeš na njega:</p>
+            <div class="question-list" id="questionListGrid"></div>
+            <div style="margin-top: 20px; text-align: left;">
+                <p><span style="display: inline-block; width: 20px; height: 20px; background: var(--primary-color); border-radius: 4px; margin-right: 10px;"></span> Trenutno pitanje</p>
+                <p><span style="display: inline-block; width: 20px; height: 20px; background: var(--option-correct); border-radius: 4px; margin-right: 10px;"></span> Tačno odgovoreno</p>
+                <p><span style="display: inline-block; width: 20px; height: 20px; background: var(--option-incorrect); border-radius: 4px; margin-right: 10px;"></span> Netačno odgovoreno</p>
+                <p><span style="display: inline-block; width: 20px; height: 20px; background: var(--warning-color); border-radius: 4px; margin-right: 10px;"></span> Preskočeno</p>
+                <p><span style="display: inline-block; width: 20px; height: 20px; background: var(--info-color); border-radius: 4px; margin-right: 10px;"></span> Bookmarkovano</p>
+            </div>
+            <button class="close-modal" id="closeQuestionListBtn">Zatvori</button>
+        </div>
+    </div>
+
+    <!-- Modal za statistiku -->
+    <div class="modal" id="statsModal" style="display: none;">
+        <div class="modal-content">
+            <h2><i class="fas fa-chart-bar"></i> Statistika</h2>
+            <div class="stats-container" id="detailedStats"></div>
+            <button class="close-modal" id="closeStatsBtn">Zatvori</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Header Controls -->
+        <div class="header-controls">
+            <button class="icon-btn" id="soundToggle" title="Uključi/isključi zvuk">
+                <i class="fas fa-volume-up"></i>
+            </button>
+            <button class="icon-btn" id="themeToggle" title="Noćni/dnevni mod">
+                <i class="fas fa-moon"></i>
+            </button>
+            <button class="icon-btn" id="statsBtn" title="Statistika">
+                <i class="fas fa-chart-bar"></i>
+            </button>
+            <button class="icon-btn" id="rulesBtn" title="Pravila kviza">
+                <i class="fas fa-question"></i>
+            </button>
+        </div>
+
+        <!-- Back home button -->
+        <div class="back-home" id="backHomeBtn" style="display: none;">
+            <button class="icon-btn" title="Nazad na početak">
+                <i class="fas fa-home"></i>
+            </button>
+        </div>
+
+        <h1>Kviz iz Upravljanja Rizicima i Osiguranja</h1>
+        
+        <div id="startScreen">
+            <div class="stats-container" style="margin: 30px 0;">
+                <div class="stat-box stat-correct">
+                    <div class="stat-number" id="totalCorrect">0</div>
+                    <div class="stat-label">Tačnih odgovora</div>
+                </div>
+                <div class="stat-box stat-incorrect">
+                    <div class="stat-number" id="totalIncorrect">0</div>
+                    <div class="stat-label">Netačnih odgovora</div>
+                </div>
+                <div class="stat-box stat-time">
+                    <div class="stat-number" id="avgTime">0s</div>
+                    <div class="stat-label">Prosječno vrijeme</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="quizzesTaken">0</div>
+                    <div class="stat-label">Urađenih kvizova</div>
+                </div>
+            </div>
+
+            <div style="margin: 30px 0;">
+                <h3>Odaberi broj pitanja:</h3>
+                <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 15px 0;">
+                    <button class="question-count-btn" data-count="10">10 pitanja</button>
+                    <button class="question-count-btn" data-count="20">20 pitanja</button>
+                    <button class="question-count-btn" data-count="30">30 pitanja</button>
+                    <button class="question-count-btn" data-count="50">50 pitanja</button>
+                </div>
+            </div>
+
+            <h2>Pravila kviza:</h2>
+            <p>• Odaberi broj pitanja i započni kviz</p>
+            <p>• Postoje dva tipa pitanja: multiple choice i true/false</p>
+            <p>• Nakon odabira odgovora, odmah se prikazuje da li je tačan</p>
+            <p>• Možeš restartovati kviz za nova nasumična pitanja</p>
+            
+            <div style="margin: 30px 0;">
+                <button id="startBtn"><i class="fas fa-play"></i> Započni kviz (20 pitanja)</button>
+                <button id="continueBtn" style="display: none;"><i class="fas fa-redo"></i> Nastavi kviz</button>
+            </div>
+        </div>
+        
+        <div id="quizContainer">
+            <div class="timer" id="timer">
+                <i class="fas fa-clock"></i> Vrijeme: <span id="timeDisplay">00:00</span>
+                <button class="icon-btn" id="pauseBtn" style="margin-left: 10px; width: 35px; height: 35px;" title="Pauziraj kviz">
+                    <i class="fas fa-pause"></i>
+                </button>
+                <button class="icon-btn" id="questionListBtn" style="margin-left: 10px; width: 35px; height: 35px;" title="Lista pitanja">
+                    <i class="fas fa-list-ol"></i>
+                </button>
+            </div>
+            
+            <div class="progress-info">
+                <span>Napredak: <span id="currentQuestion">1</span>/<span id="totalQuestions">20</span></span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            
+            <div id="questionsContainer"></div>
+            
+            <div class="nav-controls">
+                <button id="prevBtn" style="display: none;"><i class="fas fa-arrow-left"></i> Prethodno</button>
+                <button id="hintBtn"><i class="fas fa-lightbulb"></i> Hint</button>
+                <button id="skipBtn"><i class="fas fa-forward"></i> Preskoči</button>
+                <button id="nextBtn">Sljedeće <i class="fas fa-arrow-right"></i></button>
+            </div>
+            
+            <div class="controls">
+                <button id="submitBtn" style="display: none;"><i class="fas fa-flag-checkered"></i> Završi kviz</button>
+                <button id="restartBtn"><i class="fas fa-sync-alt"></i> Restartuj kviz</button>
+            </div>
+        </div>
+        
+        <div id="results">
+            <h2><i class="fas fa-trophy"></i> Rezultati kviza</h2>
+            <div id="score">0/20</div>
+            <p id="percentage">0%</p>
+            <p id="message"></p>
+            
+            <div class="stats-container" id="resultStats"></div>
+            
+            <div class="question-review" id="questionReview"></div>
+            
+            <div style="margin-top: 30px;">
+                <button id="restartResultsBtn"><i class="fas fa-redo"></i> Novi kviz</button>
+                <button id="shareResultsBtn"><i class="fas fa-share-alt"></i> Podijeli rezultat</button>
+                <button id="reviewWrongBtn"><i class="fas fa-exclamation-circle"></i> Pregled grešaka</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Baza pitanja - KOMPLETNIH 91 PITANJA
+        const questionDatabase = [
+            // Multiple choice pitanja (1-50)
+            { id: 1, type: 'mc', question: 'Koje tri slučajne promjenljive su od posebnog interesa za rizik menadžere?', options: ['Broj gubitaka, vrijednost pojedinačnog gubitka, ukupna vrijednost gubitaka', 'Stopa prinosa, volatilnost, beta koeficijent', 'Premija osiguranja, rezijski dodatak, tehnické rezerve', 'Tržišna vrijednost, zamjenska vrijednost, amortizovana vrijednost'], correctAnswer: 0 },
+            { id: 2, type: 'mc', question: 'Šta predstavlja "najveći mogući gubitak"?', options: ['Najveći iznos gubitka koji se vjerovatno može očekivati', 'Najveći iznos gubitka do kojeg može doći ako nastupi posmatrani slučaj', 'Prosječni gubitak u toku godine', 'Minimalni gubitak koji se može očekivati'], correctAnswer: 1 },
+            { id: 3, type: 'mc', question: 'Šta predstavlja tržišna vrijednost imovine?', options: ['Trošak nabavke potpuno nove imovine', 'Iznos po kojem je dobro obaviješten prodavac spreman prodati, a dobro obaviješten kupac platiti', 'Amortizovana vrijednost imovine', 'Vrijednost imovine nakon oduzimanja svih dugova'], correctAnswer: 1 },
+            { id: 4, type: 'mc', question: 'Šta su troškovi nabavke potpuno nove imovine?', options: ['Troškovi popravke postojeće imovine', 'Troškovi nabavke nove imovine koja ima iste karakteristike kao postojeća', 'Amortizovana vrijednost imovine', 'Tržišna vrijednost korišćene imovine'], correctAnswer: 1 },
+            { id: 5, type: 'mc', question: 'Šta podrazumijeva "troškovi zamjene korigovani za zastarjelost"?', options: ['Puno pokriće troškova zamjene bez ikakvih odbitaka', 'Umanjenje troškova zamjene za amortizovanu vrijednost i ekonomsku zastarjelost', 'Troškovi zamjene stare imovine novom koja je tehnološki inferiorna', 'Samo troškovi fizičke zamjene bez obzira na zastarjelost'], correctAnswer: 1 },
+            { id: 6, type: 'mc', question: 'Šta predstavlja amortizovana vrijednost imovine?', options: ['Vrijednost imovine zbog promjena u modi i dizajnu', 'Iznos fizičkog smanjenja vrijednosti kao posljedica vremena ili korištenja', 'Smanjenje vrijednosti zbog ekonomskih faktora', 'Razlika između tržišne i zamjenske vrijednosti'], correctAnswer: 1 },
+            { id: 7, type: 'mc', question: 'Šta je ekonomska zastarjelost?', options: ['Fizičko trošenje imovine korištenjem', 'Smanjenje vrijednosti zbog promjena u modi i dizajnu', 'Gubitak vrijednosti zbog prirodnih katastrofa', 'Smanjenje vrijednosti zbog zastarjelosti materijala'], correctAnswer: 1 },
+            { id: 8, type: 'mc', question: 'Kako se vrši evaluacija kada se ne planira popravka ili zamjena fizičke imovine?', options: ['Procjenom tržišne vrijednosti imovine', 'Procjenom zamjenske vrijednosti', 'Evaluacijom sadašnje vrijednosti budućih prihoda od imovine', 'Korišćenjem amortizovane vrijednosti'], correctAnswer: 2 },
+            { id: 9, type: 'mc', question: 'Šta su indirektni troškovi u kontekstu upravljanja rizicima?', options: ['Troškovi popravke oštećene imovine', 'Posljedice privremenog prekida poslovanja zbog oštećenja imovine', 'Premije osiguranja', 'Troškovi prevencije gubitaka'], correctAnswer: 1 },
+            { id: 10, type: 'mc', question: 'Šta predstavlja smanjenje neto zarade preduzeća zbog oštećenja imovine?', options: ['Samo smanjenje prihoda', 'Samo povećanje troškova', 'Ili smanjenje prihoda ili povećanje troškova poslovanja', 'Gubitak tržišnog učešća'], correctAnswer: 2 },
+            { id: 11, type: 'mc', question: 'Kako se definiše rizik vezan za finansijsku imovinu?', options: ['Mogućnost potpunog gubitka ulaganja', 'Mogućnost da ostvareni prinos odstupi od očekivanog', 'Sigurnost da će prinos biti jednak očekivanom', 'Garantovani prinos na ulaganje'], correctAnswer: 1 },
+            { id: 12, type: 'mc', question: 'Šta predstavlja standardna devijacija prinosa ulaganja?', options: ['Prosječni prinos na ulaganje', 'Kvadratni korijen srednjeg kvadratnog odstupanja od očekivane stope prinosa', 'Maksimalni mogući gubitak', 'Odnos prinosa i rizika'], correctAnswer: 1 },
+            { id: 13, type: 'mc', question: 'Šta predstavlja koeficijent varijacije za određeni oblik ulaganja?', options: ['Odnos između standardne devijacije i očekivane stope prinosa', 'Odnos između prinosa i tržišne vrijednosti', 'Stopu prinosa korigovanu za inflaciju', 'Mjeru likvidnosti ulaganja'], correctAnswer: 0 },
+            { id: 14, type: 'mc', question: 'Šta je VaR (Value at Risk) koncept u evaluaciji rizika finansijske imovine?', options: ['Maksimalni mogući gubitak', 'Prosječni očekivani gubitak', 'Vrijednost koliko imovina može pasti pri datoj vjerovatnoći u datom periodu', 'Ukupna vrijednost izložena riziku'], correctAnswer: 2 },
+            { id: 15, type: 'mc', question: 'Šta pokazuje beta koeficijent?', options: ['Apsolutni nivo rizika investicije', 'Osjetljivost prinosa investicije na promjene prosječnog prinosa na tržištu', 'Likvidnost finansijske imovine', 'Stopu povrata na investiciju'], correctAnswer: 1 },
+            { id: 16, type: 'mc', question: 'Šta je CAPM model?', options: ['Model za procjenu troškova osiguranja', 'Model koji objašnjava ponašanje cijene finansijske imovine', 'Metoda za izračun amortizacije', 'Model za evaluaciju fizičke imovine'], correctAnswer: 1 },
+            { id: 17, type: 'mc', question: 'Na šta se svodi evaluacija rizika prerane smrti?', options: ['Utvrđivanje vjerovatnoće smrti i finansijskih posljedica po zavisne članove', 'Procjena vrijednosti životnog osiguranja', 'Izračun očekivanog životnog vijeka', 'Utvrđivanje uzroka smrti'], correctAnswer: 0 },
+            { id: 18, type: 'mc', question: 'Kako se utvrđuje frekvencija gubitaka vezanih za rizike lošeg zdravstvenog stanja?', options: ['Samo na osnovu broja posjeta ljekaru', 'Na osnovu kompleksnih parametara kao što su učestalost obolijevanja, broj dana bolovanja, itd.', 'Samo na osnovu uzroka bolesti', 'Na osnovu starosne dobí'], correctAnswer: 1 },
+            { id: 19, type: 'mc', question: 'Na šta se može zasnivati evaluacija rizika nezaposlenosti?', options: ['Samo na nacionalnoj stopi nezaposlenosti', 'Na stopi nezaposlenosti za različite kategorije radno sposobnog stanovništva', 'Na broju otvorenih radnih mjesta', 'Na prosječnoj plaći u sektoru'], correctAnswer: 1 },
+            { id: 20, type: 'mc', question: 'Koji su koncepti za utvrđivanje ozbiljnosti gubitka kod ličnih rizika?', options: ['Koncept vrijednosti ljudskog života, analiza potreba, analiza kapitala', 'Koncept tržišne vrijednosti, zamjenske vrijednosti, amortizacije', 'Koncept premije osiguranja, rezijskog dodatka, tehnickih rezervi', 'Koncept frekvencije gubitaka, ozbiljnosti gubitka, vjerovatnoće gubitka'], correctAnswer: 0 },
+            { id: 21, type: 'mc', question: 'Šta predstavlja vrijednost ljudskog života u kontekstu upravljanja rizicima?', options: ['Sadašnja vrijednost buduće neto zarade umanjena za troškove egzistencije', 'Ukupna zarada tokom radnog vijeka', 'Vrijednost imovine koju osoba posjeduje', 'Troškovi obrazovanja i osposobljavanja'], correctAnswer: 0 },
+            { id: 22, type: 'mc', question: 'Koji su ključni parametri za utvrđivanje vrijednosti ljudskog života?', options: ['Samo godišnji prihod', 'Prosječni godišnji prihod, lični troškovi, broj godina do penzije, diskontna stopa', 'Starosna dob i pol', 'Vrijednost imovine i dugovi'], correctAnswer: 1 },
+            { id: 23, type: 'mc', question: 'Šta zahtijeva koncept analize potreba?', options: ['Samo identifikaciju potreba', 'Identifikaciju i vrijednosno iskazivanje potreba te njihovo umanjenje za raspoloživa finansijska sredstva', 'Utvrđivanje maksimalnog gubitka', 'Procjenu tržišne vrijednosti imovine'], correctAnswer: 1 },
+            { id: 24, type: 'mc', question: 'Šta je koncept analiza kapitala?', options: ['Utvrđivanje ukupne imovine pojedinca', 'Utvrđivanje kapitala potrebnog za obezbjeđenje prihoda zavisnim licima nakon smrti', 'Analiza ulaganja na finansijskom tržištu', 'Procjena vrijednosti preduzeća'], correctAnswer: 1 },
+            { id: 25, type: 'mc', question: 'Šta treba da postigne metoda kontrole rizika?', options: ['Samo smanjenje broja gubitaka', 'Samo smanjenje iznosa gubitka', 'Redukciju broja gubitaka i smanjenje iznosa gubitka', 'Potpuno eliminisanje svih rizika'], correctAnswer: 2 },
+            { id: 26, type: 'mc', question: 'Koje su osnovne metode kontrole rizika?', options: ['Samo osiguranje i zadržavanje rizika', 'Izbjegavanje, prevencija, redukcija, duplikacija, separacija, transfer, upravljanje informacijama', 'Samo prevencija i osiguranje', 'Transfer rizika i samoosiguranje'], correctAnswer: 1 },
+            { id: 27, type: 'mc', question: 'Šta podrazumijeva izbjegavanje rizika?', options: ['Samo odbijanje preuzimanja rizika', 'Samo napuštanje ranije preuzetog rizika', 'Odbijanje preuzimanja ili napuštanje ranije preuzetog rizika', 'Transfer rizika na osiguravatelja'], correctAnswer: 2 },
+            { id: 28, type: 'mc', question: 'Šta je prevencija rizika?', options: ['Naknada gubitka nakon što se desi', 'Preduzimanje aktivnosti radi smanjenja frekvencije nastanka gubitka', 'Transfer rizika drugom licu', 'Zadržavanje rizika'], correctAnswer: 1 },
+            { id: 29, type: 'mc', question: 'Šta je redukcija rizika?', options: ['Mjera za smanjenje frekvencije gubitaka', 'Mjera za smanjenje ozbiljnosti gubitka', 'Potpuno eliminisanje rizika', 'Izbjegavanje rizičnih aktivnosti'], correctAnswer: 1 },
+            { id: 30, type: 'mc', question: 'Šta je plan za katastrofu?', options: ['Osiguranje od katastrofalnih događaja', 'Identifikacija mogućih katastrofa i razvoj planova za suočavanje sa njima', 'Evakuacija imovine iz opasnih zona', 'Preventivno održavanje opreme'], correctAnswer: 1 },
+            { id: 31, type: 'mc', question: 'Šta podrazumijeva duplikacija?', options: ['Korišćenje dvostrukih dokumenata', 'Duplikacija postojeće imovine rezervnom imovinom', 'Udvostručenje premije osiguranja', 'Kreiranje backup kopija podataka'], correctAnswer: 1 },
+            { id: 32, type: 'mc', question: 'Šta je separacija?', options: ['Razdvajanje imovine kako bi se izolovala od uticaja istog događaja', 'Odvajanje rizične imovine od bezrizične', 'Separacija poslovnih jedinica', 'Razdvajanje nadležnosti u preduzeću'], correctAnswer: 0 },
+            { id: 33, type: 'mc', question: 'Na koliko načina može biti izvršen transfer rizika u svrhu kontrole?', options: ['Samo jedan način', 'Dva načina: transfer imovine ili transfer samo rizika', 'Tri načina', 'Četiri načina'], correctAnswer: 1 },
+            { id: 34, type: 'mc', question: 'Zašto je upravljanje informacijama tehnika za kontrolu rizika?', options: ['Jer omogućava bolju promociju proizvoda', 'Jer informacije mogu reducirati neizvjesnost i moguće gubitke', 'Jer povećava profitabilnost', 'Jer smanjuje administrativne troškove'], correctAnswer: 1 },
+            { id: 35, type: 'mc', question: 'Koje su osnovne metode finansiranja rizika?', options: ['Samo osiguranje', 'Zadržavanje i transfer rizika', 'Samo samoosiguranje', 'Prevencija i redukcija'], correctAnswer: 1 },
+            { id: 36, type: 'mc', question: 'Šta je zadržavanje rizika?', options: ['Transfer rizika osiguravatelju', 'Preduzeće samostalno snosi finansijske posljedice gubitka', 'Izbjegavanje rizičnih aktivnosti', 'Preventivne mjere za smanjenje rizika'], correctAnswer: 1 },
+            { id: 37, type: 'mc', question: 'Kada se koristi samoosiguranje?', options: ['Kada preduzeće nema dovoljno sredstava', 'Kada preduzeće ima dovoljno sredstava da apsorbuje gubitak', 'Kada je rizik prevelik za zadržavanje', 'Kada je zakonski obavezno'], correctAnswer: 1 },
+            { id: 38, type: 'mc', question: 'Šta je vlastito osiguravajuće društvo?', options: ['Državno osiguravajuće društvo', 'Preduzeće osniva društvo za pokriće vlastitih rizika', 'Medunarodna osiguravajuća kompanija', 'Društvo za uzajamno osiguranje'], correctAnswer: 1 },
+            { id: 39, type: 'mc', question: 'Kada je opravdano zadržavanje rizika?', options: ['Uvijek je opravdano', 'Kada se ne može koristiti druga metoda, kada najveći mogući gubitak nije ozbiljan, kada se gubitci mogu predvidjeti', 'Samo za male preduzeće', 'Kada je rizik katastrofalan'], correctAnswer: 1 },
+            { id: 40, type: 'mc', question: 'Za koje rizike je osiguranje najpogodnije?', options: ['Rizici sa velikom vjerovatnoćom i velikim gubitkom', 'Rizici sa malom vjerovatnoćom i velikim gubitkom', 'Rizici sa velikom vjerovatnoćom i malim gubitkom', 'Svi rizici bez obzira na karakteristike'], correctAnswer: 1 },
+            { id: 41, type: 'mc', question: 'Na čemu se zasniva izbor metode za upravljanje rizicima?', options: ['Samo na veličini gubitka', 'Samo na vjerovatnoći gubitka', 'Na vjerovatnoći i veličini potencijalnih gubitaka', 'Na preferencijama menadžmenta'], correctAnswer: 2 },
+            { id: 42, type: 'mc', question: 'Koji su principi za izbor metode upravljanja rizicima?', options: ['Samo troškovi i koristi', 'Vremenski period, ograničeno zadržavanje, poređenje troškova i koristi, uticaj faktora slučajnosti, pouzdanost podataka, troškovi transfera', 'Samo vremenski period i troškovi', 'Samo pouzdanost podataka'], correctAnswer: 1 },
+            { id: 43, type: 'mc', question: 'Šta predstavlja matrica gubitaka?', options: ['Tabelarni pregled gubitaka za različita stanja prirode', 'Lista osiguranih rizika', 'Plan kontrole rizika', 'Finansijski izvještaj o gubitcima'], correctAnswer: 0 },
+            { id: 44, type: 'mc', question: 'Šta je kriterij minimax?', options: ['Minimiziranje minimalnog gubitka', 'Minimiziranje maksimalnog potencijalnog gubitka', 'Maksimiziranje minimalnog profita', 'Maksimiziranje maksimalnog profita'], correctAnswer: 1 },
+            { id: 45, type: 'mc', question: 'Šta je kriterij minimin?', options: ['Minimiziranje maksimalnog gubitka', 'Minimiziranje minimalnog potencijalnog gubitka', 'Maksimiziranje minimalnog gubitka', 'Maksimiziranje maksimalnog gubitka'], correctAnswer: 1 },
+            { id: 46, type: 'mc', question: 'Šta minimizira rizik menadžer koji koristi kriterij minimiziranja očekivanog materijalnog gubitka?', options: ['Samo nematerijalne gubitke', 'Prosječni materijalni gubitak na duži rok', 'Maksimalni mogući gubitak', 'Minimalni mogući gubitak'], correctAnswer: 1 },
+            { id: 47, type: 'mc', question: 'Koja je razlika između osiguranja i igara na sreću?', options: ['Nema razlike', 'Osiguranje stvara nove rizike, igre na sreću pokrivaju postojeće', 'Igrom na sreću stvaraju se novi rizici, osiguranje pokriva postojeće rizike', 'Samo se terminologija razlikuje'], correctAnswer: 2 },
+            { id: 48, type: 'mc', question: 'Koji su elementi osiguranja?', options: ['Samo transfer rizika', 'Transfer rizika, plaćanje premije, naknada gubitaka', 'Samo premija i naknada', 'Prevencija, redukcija, transfer'], correctAnswer: 1 },
+            { id: 49, type: 'mc', question: 'Šta je osobina osiguranja u pogledu gubitka?', options: ['Gubitak mora biti namjeran', 'Gubitak mora biti prouzrokovan samo slučajnim budućim događajem', 'Gubitak mora biti katastrofalan', 'Gubitak mora biti predvidiv sa 100% sigurnošću'], correctAnswer: 1 },
+            { id: 50, type: 'mc', question: 'Šta je negativna selekcija?', options: ['Povećana težnja za osiguranjem od strane manje rizičnih', 'Povećana težnja za osiguranjem od strane više rizičnih', 'Odbijanje osiguranja od strane rizičnih', 'Selekcija najboljih rizika'], correctAnswer: 1 },
+            
+            // True/False pitanja (51-91)
+            { id: 51, type: 'tf', question: 'Premija osiguranja je cijena koju osiguravatelj naplaćuje od osiguranika za preuzeti rizik.', correctAnswer: true },
+            { id: 52, type: 'tf', question: 'Struktura bruto premije uključuje samo neto tehnicku premiju.', correctAnswer: false },
+            { id: 53, type: 'tf', question: 'Neto tehnicka premija se utvrđuje prema principu ekvivalencije naplačenih premija i očekivanih budućih gubitaka.', correctAnswer: true },
+            { id: 54, type: 'tf', question: 'Rezijski dodatak služi samo za stvaranje profita osiguravatelja.', correctAnswer: false },
+            { id: 55, type: 'tf', question: 'Tehničke rezerve se formiraju od premija i koriste za izmirenje obaveza prema osiguranicima.', correctAnswer: true },
+            { id: 56, type: 'tf', question: 'Likvidacija štete podrazumijeva utvrđivanje da li se desio osigurani slučaj i postoji li obaveza osiguravatelja.', correctAnswer: true },
+            { id: 57, type: 'tf', question: 'Funkcije osiguranja uključuju samo pružanje ekonomske zaštite.', correctAnswer: false },
+            { id: 58, type: 'tf', question: 'Ekonomska zaštita kroz osiguranje se vrši u trenutku kada je pomoć najpotrebnija - kada dode do gubitka.', correctAnswer: true },
+            { id: 59, type: 'tf', question: 'Osiguranje omogućava bolju iskorištenost resursa jer osiguranici slobodnije obavljaju poslovne aktivnosti.', correctAnswer: true },
+            { id: 60, type: 'tf', question: 'Akumulacija finansijskih sredstava kod osiguravatelja ne postoji jer se sve premije odmah troše.', correctAnswer: false },
+            { id: 61, type: 'tf', question: 'Osiguravatelji su institucionalni investitori koji sredstva usmjeravaju na tržište kapitala.', correctAnswer: true },
+            { id: 62, type: 'tf', question: 'Naknada štete podrazumijeva dovodenje osiguranika u bolju finansijsku situaciju nego prije nastupanja osiguranog slučaja.', correctAnswer: false },
+            { id: 63, type: 'tf', question: 'Osigurljivi interes podrazumijeva nastajanje personalnog gubitka u slučaju nastupanja osiguranog slučaja.', correctAnswer: true },
+            { id: 64, type: 'tf', question: 'Naknada iz osiguranja može biti veća od stvarnog gubitka kako bi osiguranik ostvario zaradu.', correctAnswer: false },
+            { id: 65, type: 'tf', question: 'Princip subrogacije prenosi prava osiguranika prema odgovornom licu na osiguravatelja.', correctAnswer: true },
+            { id: 66, type: 'tf', question: 'Ugovor o osiguranju smije imati dvosmislene odredbe jer to povećava fleksibilnost.', correctAnswer: false },
+            { id: 67, type: 'tf', question: 'Personalni ugovor o osiguranju zaključuje se na bazi procjene rizika koji osiguranik nosi.', correctAnswer: true },
+            { id: 68, type: 'tf', question: 'Princip dobre vjere podrazumijeva da sve strane postupaju pošteno i savesno.', correctAnswer: true },
+            { id: 69, type: 'tf', question: 'Predmet osiguranja mogu biti i sigurni, očekivani događaji.', correctAnswer: false },
+            { id: 70, type: 'tf', question: 'Na strani ponude na tržištu osiguranja pojavljuju se samo osiguravatelji.', correctAnswer: false },
+            { id: 71, type: 'tf', question: 'Dionička društva za osiguranje osnivaju se ulaganjem kapitala od strane dioničara koji žele profit.', correctAnswer: true },
+            { id: 72, type: 'tf', question: 'Društva za uzajamno osiguranje su u vlasništvu članova koji formiraju društvo za pokriće vlastitih rizika.', correctAnswer: true },
+            { id: 73, type: 'tf', question: 'Recipročetno društvo za osiguranje se sastoji iz niza ugovora među članovima grupe.', correctAnswer: true },
+            { id: 74, type: 'tf', question: "Lloyd's udruženja predstavljaju oblik udruživanja osiguravatelja, sa razlikom između londonskog i američkog.", correctAnswer: true },
+            { id: 75, type: 'tf', question: 'Reosiguranje predstavlja osiguranje osiguravatelja od prevelikih rizika.', correctAnswer: true },
+            { id: 76, type: 'tf', question: 'Suosiguranje podrazumijeva da više osiguravatelja udruženo pokriva određeni rizik.', correctAnswer: true },
+            { id: 77, type: 'tf', question: 'Samopridržaj je najmanji iznos štete koji osiguravatelj zadržava u vlastitom pokriću.', correctAnswer: false },
+            { id: 78, type: 'tf', question: 'Faktori koji utiču na konkurenciju na tržištu uključuju homogenost rizika i transparentnost tržišta.', correctAnswer: true },
+            { id: 79, type: 'tf', question: 'Individualizacija premije podrazumijeva prilagodavanje premije za pojedine rizike selektivnim pristupom.', correctAnswer: true },
+            { id: 80, type: 'tf', question: 'Tržišna snaga je sposobnost učesnika na tržištu da utiče na cijenu proizvoda ili usluga.', correctAnswer: true },
+            { id: 81, type: 'tf', question: 'Problemi informativnosti uključuju samo probleme nepostojanja informacija.', correctAnswer: false },
+            { id: 82, type: 'tf', question: 'Eksternalije su troškovi ili koristi koji se preliju na druge pa ne ulaze u konačan obračun cijene.', correctAnswer: true },
+            { id: 83, type: 'tf', question: 'Problemi "slobodnog jahača" se odnose na situaciju kada su javna dobra dostupna besplatno ili po niskim cijenama.', correctAnswer: true },
+            { id: 84, type: 'tf', question: 'Tri osnovna područja regulacije su: premije osiguranja, solventnost i zaštita potrošača.', correctAnswer: true },
+            { id: 85, type: 'tf', question: 'Predmet finansijske regulacije uključuje samo kapitalne zahtjeve.', correctAnswer: false },
+            { id: 86, type: 'tf', question: 'Najveći mogući gubitak je isti kao najvjerovatniji gubitak.', correctAnswer: false },
+            { id: 87, type: 'tf', question: 'Beta koeficijent mjeri osjetljivost investicije na promjene na tržištu.', correctAnswer: true },
+            { id: 88, type: 'tf', question: 'CAPM model se koristi samo za procjenu fizičke imovine.', correctAnswer: false },
+            { id: 89, type: 'tf', question: 'Vrijednost ljudskog života se računa samo na osnovu trenutne zarade.', correctAnswer: false },
+            { id: 90, type: 'tf', question: 'Samoosiguranje je uvijek bolja opcija od komercijalnog osiguranja.', correctAnswer: false },
+            { id: 91, type: 'tf', question: 'Osiguranje eliminiše rizik u potpunosti.', correctAnswer: false }
+        ];
+
+        // Globalne varijable
+        let currentQuestionSet = [];
+        let userAnswers = [];
+        let userAnswersStatus = [];
+        let markedQuestions = [];
+        let startTime;
+        let timerInterval;
+        let currentQuestionIndex = 0;
+        let isPaused = false;
+        let isSoundOn = true;
+        let totalPauseTime = 0;
+        let totalQuestions = 20; // Default broj pitanja
+        let stats = {
+            quizzesTaken: 0,
+            totalCorrect: 0,
+            totalIncorrect: 0,
+            totalSkipped: 0,
+            totalTime: 0,
+            avgTimePerQuestion: 0,
+            totalQuestionsAnswered: 0,
+            bestScore: 0,
+            bestPercentage: 0
+        };
+
+        // DOM elementi
+        const startScreen = document.getElementById('startScreen');
+        const quizContainer = document.getElementById('quizContainer');
+        const results = document.getElementById('results');
+        const questionsContainer = document.getElementById('questionsContainer');
+        const timerElement = document.getElementById('timer');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const progressBar = document.getElementById('progressBar');
+        const currentQuestionElement = document.getElementById('currentQuestion');
+        const totalQuestionsElement = document.getElementById('totalQuestions');
+        const progressPercent = document.getElementById('progressPercent');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const skipBtn = document.getElementById('skipBtn');
+        const hintBtn = document.getElementById('hintBtn');
+        const themeToggle = document.getElementById('themeToggle');
+        const soundToggle = document.getElementById('soundToggle');
+        const rulesBtn = document.getElementById('rulesBtn');
+        const statsBtn = document.getElementById('statsBtn');
+        const rulesModal = document.getElementById('rulesModal');
+        const statsModal = document.getElementById('statsModal');
+        const questionListModal = document.getElementById('questionListModal');
+        const closeRulesBtn = document.getElementById('closeRulesBtn');
+        const closeStatsBtn = document.getElementById('closeStatsBtn');
+        const closeQuestionListBtn = document.getElementById('closeQuestionListBtn');
+        const questionListBtn = document.getElementById('questionListBtn');
+        const questionListGrid = document.getElementById('questionListGrid');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const backHomeBtn = document.getElementById('backHomeBtn');
+        const continueBtn = document.getElementById('continueBtn');
+        const correctCount = document.getElementById('correctCount');
+        const incorrectCount = document.getElementById('incorrectCount');
+        const skippedCount = document.getElementById('skippedCount');
+        const shareResultsBtn = document.getElementById('shareResultsBtn');
+        const reviewWrongBtn = document.getElementById('reviewWrongBtn');
+        const totalCorrectElement = document.getElementById('totalCorrect');
+        const totalIncorrectElement = document.getElementById('totalIncorrect');
+        const avgTimeElement = document.getElementById('avgTime');
+        const quizzesTakenElement = document.getElementById('quizzesTaken');
+        const startBtn = document.getElementById('startBtn');
+        const questionCountButtons = document.querySelectorAll('.question-count-btn');
+
+        // Učitaj statistiku
+        function loadStats() {
+            const savedStats = localStorage.getItem('quizStats');
+            if (savedStats) {
+                stats = JSON.parse(savedStats);
+                updateStatsDisplay();
+            }
+        }
+
+        // Sačuvaj statistiku
+        function saveStats() {
+            localStorage.setItem('quizStats', JSON.stringify(stats));
+        }
+
+        // Ažuriraj prikaz statistike
+        function updateStatsDisplay() {
+            totalCorrectElement.textContent = stats.totalCorrect;
+            totalIncorrectElement.textContent = stats.totalIncorrect;
+            avgTimeElement.textContent = stats.quizzesTaken > 0 ? 
+                Math.round(stats.avgTimePerQuestion) + 's' : '0s';
+            quizzesTakenElement.textContent = stats.quizzesTaken;
+        }
+
+        // Zvuk efekti
+        function playSound(type) {
+            if (!isSoundOn) return;
+            
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                if (type === 'correct') {
+                    oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime);
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.5);
+                } else if (type === 'incorrect') {
+                    oscillator.frequency.setValueAtTime(220, audioContext.currentTime);
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                } else if (type === 'click') {
+                    oscillator.frequency.setValueAtTime(349.23, audioContext.currentTime);
+                    gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.1);
+                }
+            } catch (e) {
+                console.log('Audio nije podržan:', e);
+            }
+        }
+
+        // Event listeneri
+        startBtn.addEventListener('click', startQuiz);
+        startBtn.addEventListener('touchstart', startQuiz, {passive: true});
+        
+        questionCountButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                totalQuestions = parseInt(btn.dataset.count);
+                startBtn.innerHTML = `<i class="fas fa-play"></i> Započni kviz (${totalQuestions} pitanja)`;
+                playSound('click');
+            });
+        });
+        
+        continueBtn.addEventListener('click', continueQuiz);
+        continueBtn.addEventListener('touchstart', continueQuiz, {passive: true});
+        
+        document.getElementById('restartBtn').addEventListener('click', restartQuiz);
+        document.getElementById('restartResultsBtn').addEventListener('click', restartQuiz);
+        submitBtn.addEventListener('click', submitQuiz);
+        prevBtn.addEventListener('click', showPreviousQuestion);
+        nextBtn.addEventListener('click', showNextQuestion);
+        skipBtn.addEventListener('click', skipQuestion);
+        hintBtn.addEventListener('click', showHint);
+        themeToggle.addEventListener('click', toggleTheme);
+        soundToggle.addEventListener('click', toggleSound);
+        rulesBtn.addEventListener('click', showRules);
+        statsBtn.addEventListener('click', showStats);
+        questionListBtn.addEventListener('click', showQuestionList);
+        closeRulesBtn.addEventListener('click', hideRules);
+        closeStatsBtn.addEventListener('click', hideStats);
+        closeQuestionListBtn.addEventListener('click', hideQuestionList);
+        pauseBtn.addEventListener('click', togglePause);
+        backHomeBtn.addEventListener('click', goHome);
+        shareResultsBtn.addEventListener('click', shareResults);
+        reviewWrongBtn.addEventListener('click', reviewWrongAnswers);
+
+        // Dodaj event listenere za touch
+        ['touchstart'].forEach(event => {
+            document.getElementById('restartBtn').addEventListener(event, restartQuiz, {passive: true});
+            document.getElementById('restartResultsBtn').addEventListener(event, restartQuiz, {passive: true});
+            submitBtn.addEventListener(event, submitQuiz, {passive: true});
+            prevBtn.addEventListener(event, showPreviousQuestion, {passive: true});
+            nextBtn.addEventListener(event, showNextQuestion, {passive: true});
+            skipBtn.addEventListener(event, skipQuestion, {passive: true});
+            hintBtn.addEventListener(event, showHint, {passive: true});
+            themeToggle.addEventListener(event, toggleTheme, {passive: true});
+            soundToggle.addEventListener(event, toggleSound, {passive: true});
+            rulesBtn.addEventListener(event, showRules, {passive: true});
+            statsBtn.addEventListener(event, showStats, {passive: true});
+            questionListBtn.addEventListener(event, showQuestionList, {passive: true});
+            closeRulesBtn.addEventListener(event, hideRules, {passive: true});
+            closeStatsBtn.addEventListener(event, hideStats, {passive: true});
+            closeQuestionListBtn.addEventListener(event, hideQuestionList, {passive: true});
+            pauseBtn.addEventListener(event, togglePause, {passive: true});
+            backHomeBtn.addEventListener(event, goHome, {passive: true});
+            shareResultsBtn.addEventListener(event, shareResults, {passive: true});
+            reviewWrongBtn.addEventListener(event, reviewWrongAnswers, {passive: true});
+        });
+
+        // Funkcije
+        function toggleTheme() {
+            playSound('click');
+            document.body.classList.toggle('night-mode');
+            const isNightMode = document.body.classList.contains('night-mode');
+            localStorage.setItem('nightMode', isNightMode);
+            themeToggle.innerHTML = isNightMode ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+        }
+
+        function toggleSound() {
+            isSoundOn = !isSoundOn;
+            playSound('click');
+            soundToggle.innerHTML = isSoundOn ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
+            localStorage.setItem('soundOn', isSoundOn);
+        }
+
+        function showRules() {
+            playSound('click');
+            rulesModal.style.display = 'flex';
+        }
+
+        function hideRules() {
+            playSound('click');
+            rulesModal.style.display = 'none';
+        }
+
+        function showStats() {
+            playSound('click');
+            const detailedStats = document.getElementById('detailedStats');
+            detailedStats.innerHTML = `
+                <div class="stat-box">
+                    <div class="stat-number">${stats.quizzesTaken}</div>
+                    <div class="stat-label">Urađenih kvizova</div>
+                </div>
+                <div class="stat-box stat-correct">
+                    <div class="stat-number">${stats.totalCorrect}</div>
+                    <div class="stat-label">Ukupno tačnih</div>
+                </div>
+                <div class="stat-box stat-incorrect">
+                    <div class="stat-number">${stats.totalIncorrect}</div>
+                    <div class="stat-label">Ukupno netačnih</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">${stats.bestPercentage}%</div>
+                    <div class="stat-label">Najbolji rezultat</div>
+                </div>
+                <div class="stat-box stat-time">
+                    <div class="stat-number">${Math.round(stats.avgTimePerQuestion)}s</div>
+                    <div class="stat-label">Prosječno vrijeme</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">${stats.totalQuestionsAnswered}</div>
+                    <div class="stat-label">Ukupno pitanja</div>
+                </div>
+            `;
+            statsModal.style.display = 'flex';
+        }
+
+        function hideStats() {
+            playSound('click');
+            statsModal.style.display = 'none';
+        }
+
+        function showQuestionList() {
+            playSound('click');
+            updateQuestionList();
+            questionListModal.style.display = 'flex';
+        }
+
+        function hideQuestionList() {
+            playSound('click');
+            questionListModal.style.display = 'none';
+        }
+
+        function updateQuestionList() {
+            questionListGrid.innerHTML = '';
+            
+            for (let i = 0; i < currentQuestionSet.length; i++) {
+                const questionItem = document.createElement('div');
+                questionItem.className = 'question-item';
+                questionItem.textContent = i + 1;
+                
+                if (i === currentQuestionIndex) {
+                    questionItem.classList.add('current');
+                } else if (userAnswersStatus[i] === 1) {
+                    questionItem.classList.add('answered');
+                } else if (userAnswersStatus[i] === 2) {
+                    questionItem.classList.add('incorrect');
+                } else if (userAnswersStatus[i] === 3) {
+                    questionItem.classList.add('skipped');
+                }
+                
+                if (markedQuestions[i]) {
+                    questionItem.classList.add('marked');
+                }
+                
+                questionItem.addEventListener('click', () => {
+                    currentQuestionIndex = i;
+                    showQuestion(currentQuestionIndex);
+                    updateProgressBar();
+                    hideQuestionList();
+                });
+                
+                questionListGrid.appendChild(questionItem);
+            }
+        }
+
+        function togglePause() {
+            if (isPaused) {
+                isPaused = false;
+                pauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                pauseBtn.title = 'Pauziraj kviz';
+                startTime = new Date(new Date() - totalPauseTime);
+                startTimer();
+            } else {
+                isPaused = true;
+                totalPauseTime += new Date() - startTime;
+                clearInterval(timerInterval);
+                pauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+                pauseBtn.title = 'Nastavi kviz';
+            }
+            playSound('click');
+        }
+
+        function goHome() {
+            if (confirm('Da li ste sigurni da želite da napustite kviz? Tvoj napredak će biti izgubljen.')) {
+                restartQuiz();
+            }
+        }
+
+        function shareResults() {
+            const score = document.getElementById('score').textContent;
+            const percentage = document.getElementById('percentage').textContent;
+            const message = document.getElementById('message').textContent;
+            
+            const shareText = `Kviz iz Upravljanja Rizicima i Osiguranja\nRezultat: ${score} (${percentage})\n${message}\n\nProbaj i ti: ${window.location.href}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Rezultati kviza',
+                    text: shareText,
+                    url: window.location.href
+                });
+            } else {
+                navigator.clipboard.writeText(shareText).then(() => {
+                    alert('Rezultati su kopirani u clipboard! Možeš ih podijeliti gdje želiš.');
+                });
+            }
+        }
+
+        function reviewWrongAnswers() {
+            let wrongAnswers = '';
+            currentQuestionSet.forEach((question, index) => {
+                if (userAnswersStatus[index] === 2) {
+                    wrongAnswers += `Pitanje ${index + 1}: ${question.question}\n`;
+                    if (question.type === 'mc') {
+                        wrongAnswers += `Tvoj odgovor: ${question.shuffledOptions[userAnswers[index]]}\n`;
+                        wrongAnswers += `Tačan odgovor: ${question.shuffledOptions[question.correctIndex]}\n\n`;
+                    } else {
+                        wrongAnswers += `Tvoj odgovor: ${userAnswers[index] ? 'TAČNO' : 'NETAČNO'}\n`;
+                        wrongAnswers += `Tačan odgovor: ${question.correctAnswer ? 'TAČNO' : 'NETAČNO'}\n\n`;
+                    }
+                }
+            });
+            
+            if (wrongAnswers) {
+                const blob = new Blob([wrongAnswers], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'pogresna_pitanja.txt';
+                a.click();
+                URL.revokeObjectURL(url);
+            } else {
+                alert('Nema pogrešnih odgovora za pregled!');
+            }
+        }
+
+        function continueQuiz() {
+            const savedQuiz = localStorage.getItem('savedQuiz');
+            if (savedQuiz) {
+                const quizData = JSON.parse(savedQuiz);
+                currentQuestionSet = quizData.questions;
+                userAnswers = quizData.answers;
+                userAnswersStatus = quizData.status;
+                markedQuestions = quizData.marked || [];
+                currentQuestionIndex = quizData.currentIndex;
+                totalQuestions = quizData.totalQuestions || 20;
+                totalPauseTime = quizData.totalPauseTime || 0;
+                
+                updateScoreCounter();
+                updateQuestionList();
+                
+                startScreen.style.display = 'none';
+                quizContainer.style.display = 'block';
+                results.style.display = 'none';
+                document.body.classList.add('quiz-active');
+                backHomeBtn.style.display = 'block';
+                
+                showQuestion(currentQuestionIndex);
+                updateProgressBar();
+                
+                startTime = new Date(new Date() - totalPauseTime);
+                startTimer();
+                
+                updateNavigation();
+            }
+        }
+
+        function startQuiz() {
+            playSound('click');
+            
+            startScreen.style.display = 'none';
+            quizContainer.style.display = 'block';
+            results.style.display = 'none';
+            document.body.classList.add('quiz-active');
+            backHomeBtn.style.display = 'block';
+            
+            generateRandomQuestions();
+            
+            currentQuestionIndex = 0;
+            userAnswers = new Array(currentQuestionSet.length).fill(null);
+            userAnswersStatus = new Array(currentQuestionSet.length).fill(0);
+            markedQuestions = new Array(currentQuestionSet.length).fill(false);
+            
+            showQuestion(currentQuestionIndex);
+            updateProgressBar();
+            updateScoreCounter();
+            updateQuestionList();
+            
+            startTime = new Date();
+            totalPauseTime = 0;
+            startTimer();
+            
+            continueBtn.style.display = 'none';
+            saveProgress();
+        }
+
+        function generateRandomQuestions() {
+            const availableQuestions = [...questionDatabase];
+            currentQuestionSet = [];
+            
+            // Osiguraj da uvijek ima dovoljno pitanja
+            const questionsNeeded = Math.min(totalQuestions, availableQuestions.length);
+            
+            for (let i = 0; i < questionsNeeded && availableQuestions.length > 0; i++) {
+                const randomIndex = Math.floor(Math.random() * availableQuestions.length);
+                const question = availableQuestions.splice(randomIndex, 1)[0];
+                currentQuestionSet.push(question);
+            }
+            
+            // Ako nema dovoljno pitanja, ponovi neka
+            while (currentQuestionSet.length < totalQuestions) {
+                const randomIndex = Math.floor(Math.random() * questionDatabase.length);
+                currentQuestionSet.push({...questionDatabase[randomIndex]});
+            }
+        }
+
+        function showQuestion(index) {
+            questionsContainer.innerHTML = '';
+            
+            const question = currentQuestionSet[index];
+            const questionDiv = document.createElement('div');
+            questionDiv.className = 'question-container active';
+            
+            // Dodaj bookmark dugme
+            const bookmarkBtn = document.createElement('button');
+            bookmarkBtn.className = `bookmark-btn ${markedQuestions[index] ? 'active' : ''}`;
+            bookmarkBtn.innerHTML = markedQuestions[index] ? '<i class="fas fa-bookmark"></i>' : '<i class="far fa-bookmark"></i>';
+            bookmarkBtn.title = markedQuestions[index] ? 'Ukloni bookmark' : 'Bookmarkuj pitanje';
+            bookmarkBtn.addEventListener('click', () => {
+                markedQuestions[index] = !markedQuestions[index];
+                bookmarkBtn.className = `bookmark-btn ${markedQuestions[index] ? 'active' : ''}`;
+                bookmarkBtn.innerHTML = markedQuestions[index] ? '<i class="fas fa-bookmark"></i>' : '<i class="far fa-bookmark"></i>';
+                bookmarkBtn.title = markedQuestions[index] ? 'Ukloni bookmark' : 'Bookmarkuj pitanje';
+                updateQuestionList();
+                saveProgress();
+                playSound('click');
+            });
+            
+            questionDiv.innerHTML = `
+                <div class="question">
+                    <div class="question-number">
+                        <span>Pitanje ${index + 1} od ${currentQuestionSet.length}</span>
+                        <span style="color: var(--primary-color); font-size: 0.8rem;">${question.type === 'mc' ? 'Višestruki izbor' : 'Tačno/Netančno'}</span>
+                    </div>
+                    <div class="question-text">${question.question}</div>
+                </div>
+            `;
+            
+            questionDiv.querySelector('.question').appendChild(bookmarkBtn);
+            
+            if (question.type === 'mc') {
+                const options = [...question.options];
+                const shuffledOptions = shuffleArray(options);
+                const correctAnswerText = question.options[question.correctAnswer];
+                const newCorrectIndex = shuffledOptions.indexOf(correctAnswerText);
+                
+                question.correctIndex = newCorrectIndex;
+                question.shuffledOptions = shuffledOptions;
+                
+                questionDiv.innerHTML += `
+                    <div class="options">
+                        ${shuffledOptions.map((option, optIndex) => {
+                            let optionClass = 'option';
+                            const userAnswer = userAnswers[index];
+                            const answerStatus = userAnswersStatus[index];
+                            
+                            if (userAnswer !== null && userAnswer === optIndex) {
+                                optionClass += ' selected';
+                                if (answerStatus === 1) optionClass += ' correct';
+                                if (answerStatus === 2) optionClass += ' incorrect';
+                            }
+                            
+                            if (answerStatus === 3 && userAnswer === optIndex) {
+                                optionClass += ' selected';
+                            }
+                            
+                            return `
+                                <div class="${optionClass}" data-question="${index}" data-answer="${optIndex}">
+                                    ${String.fromCharCode(65 + optIndex)}) ${option}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+            } else {
+                let trueClass = 'tf-btn true';
+                let falseClass = 'tf-btn false';
+                const userAnswer = userAnswers[index];
+                const answerStatus = userAnswersStatus[index];
+                
+                if (userAnswer === true) {
+                    trueClass += ' selected';
+                    if (answerStatus === 1) trueClass += ' correct';
+                    if (answerStatus === 2) trueClass += ' incorrect';
+                } else if (userAnswer === false) {
+                    falseClass += ' selected';
+                    if (answerStatus === 1) falseClass += ' correct';
+                    if (answerStatus === 2) falseClass += ' incorrect';
+                }
+                
+                if (answerStatus === 3) {
+                    if (userAnswer === true) trueClass += ' selected';
+                    if (userAnswer === false) falseClass += ' selected';
+                }
+                
+                questionDiv.innerHTML += `
+                    <div class="true-false">
+                        <div class="${trueClass}" data-question="${index}" data-answer="true">
+                            TAČNO
+                        </div>
+                        <div class="${falseClass}" data-question="${index}" data-answer="false">
+                            NETAČNO
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Dodaj hint container
+            const hintContainer = document.createElement('div');
+            hintContainer.className = 'hint-container';
+            hintContainer.id = `hint-${index}`;
+            hintContainer.innerHTML = `
+                <div class="hint-title">
+                    <i class="fas fa-lightbulb"></i> Hint
+                </div>
+                <div class="hint-content">
+                    ${getHintForQuestion(question)}
+                </div>
+            `;
+            questionDiv.appendChild(hintContainer);
+            
+            // Dodaj feedback ako postoji
+            if (userAnswersStatus[index] !== 0) {
+                let feedbackText = '';
+                let feedbackClass = '';
+                
+                if (userAnswersStatus[index] === 1) {
+                    feedbackText = '✓ Tačno! Odgovor je ispravan.';
+                    feedbackClass = 'correct';
+                } else if (userAnswersStatus[index] === 2) {
+                    feedbackText = '✗ Netačno. Pogrešan odgovor.';
+                    feedbackClass = 'incorrect';
+                } else if (userAnswersStatus[index] === 3) {
+                    feedbackText = '? Pitanje je preskočeno. Možeš se vratiti kasnije.';
+                    feedbackClass = 'incorrect';
+                }
+                
+                if (feedbackText) {
+                    const feedbackDiv = document.createElement('div');
+                    feedbackDiv.className = `feedback ${feedbackClass}`;
+                    feedbackDiv.innerHTML = feedbackText;
+                    questionDiv.appendChild(feedbackDiv);
+                }
+            }
+            
+            questionsContainer.appendChild(questionDiv);
+            
+            // Event listeneri za odgovore
+            if (userAnswersStatus[index] === 0) {
+                if (question.type === 'mc') {
+                    document.querySelectorAll('.option').forEach(option => {
+                        option.addEventListener('click', handleAnswerSelection);
+                        option.addEventListener('touchstart', handleAnswerSelection, {passive: true});
+                    });
+                } else {
+                    document.querySelectorAll('.tf-btn').forEach(btn => {
+                        btn.addEventListener('click', handleAnswerSelection);
+                        btn.addEventListener('touchstart', handleAnswerSelection, {passive: true});
+                    });
+                }
+            }
+            
+            updateNavigation();
+        }
+
+        function getHintForQuestion(question) {
+            // Generiši hint na osnovu pitanja
+            if (question.type === 'mc') {
+                const hints = [
+                    "Razmisli o ključnim terminima u pitanju",
+                    "Eliminiši očigledno netačne odgovore",
+                    "Pogledaj koji odgovor najbolje odgovara na pitanje",
+                    "Sjeti se definicija iz oblasti upravljanja rizicima"
+                ];
+                return hints[Math.floor(Math.random() * hints.length)];
+            } else {
+                const hints = [
+                    "Pažljivo pročitaj pitanje",
+                    "Razmisli da li je tvrdnja apsolutno tačna",
+                    "Sjeti se principa osiguranja",
+                    "Procijeni da li postoji izuzetak od tvrdnje"
+                ];
+                return hints[Math.floor(Math.random() * hints.length)];
+            }
+        }
+
+        function showHint() {
+            const hintContainer = document.getElementById(`hint-${currentQuestionIndex}`);
+            if (hintContainer) {
+                hintContainer.classList.toggle('show');
+                playSound('click');
+            }
+        }
+
+        function handleAnswerSelection(e) {
+            if (e) e.preventDefault();
+            playSound('click');
+            
+            const questionIndex = parseInt(this.getAttribute('data-question'));
+            const question = currentQuestionSet[questionIndex];
+            
+            if (userAnswersStatus[questionIndex] !== 0) return;
+            
+            let answerValue;
+            
+            if (question.type === 'mc') {
+                answerValue = parseInt(this.getAttribute('data-answer'));
+                
+                document.querySelectorAll(`.option[data-question="${questionIndex}"]`).forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                this.classList.add('selected');
+                
+                const isCorrect = answerValue === question.correctIndex;
+                this.classList.add(isCorrect ? 'correct' : 'incorrect');
+                userAnswersStatus[questionIndex] = isCorrect ? 1 : 2;
+                
+                playSound(isCorrect ? 'correct' : 'incorrect');
+                
+            } else {
+                answerValue = this.getAttribute('data-answer') === 'true';
+                
+                document.querySelectorAll(`.tf-btn[data-question="${questionIndex}"]`).forEach(b => {
+                    b.classList.remove('selected');
+                });
+                
+                this.classList.add('selected');
+                
+                const isCorrect = answerValue === question.correctAnswer;
+                this.classList.add(isCorrect ? 'correct' : 'incorrect');
+                userAnswersStatus[questionIndex] = isCorrect ? 1 : 2;
+                
+                playSound(isCorrect ? 'correct' : 'incorrect');
+            }
+            
+            userAnswers[questionIndex] = answerValue;
+            updateScoreCounter();
+            updateQuestionList();
+            
+            const isCorrect = question.type === 'mc' 
+                ? answerValue === question.correctIndex
+                : answerValue === question.correctAnswer;
+            
+            const feedbackDiv = document.createElement('div');
+            feedbackDiv.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
+            feedbackDiv.innerHTML = isCorrect 
+                ? '<i class="fas fa-check-circle"></i> Tačno! Odgovor je ispravan.'
+                : '<i class="fas fa-times-circle"></i> Netačno. Pogrešan odgovor.';
+            
+            const optionsContainer = this.closest('.options') || this.closest('.true-false');
+            if (optionsContainer) {
+                optionsContainer.parentNode.insertBefore(feedbackDiv, optionsContainer.nextSibling);
+            }
+            
+            if (questionIndex === currentQuestionSet.length - 1) {
+                submitBtn.style.display = 'inline-block';
+            }
+            
+            if (question.type === 'mc') {
+                document.querySelectorAll(`.option[data-question="${questionIndex}"]`).forEach(opt => {
+                    opt.removeEventListener('click', handleAnswerSelection);
+                    opt.removeEventListener('touchstart', handleAnswerSelection);
+                    opt.style.pointerEvents = 'none';
+                });
+            } else {
+                document.querySelectorAll(`.tf-btn[data-question="${questionIndex}"]`).forEach(b => {
+                    b.removeEventListener('click', handleAnswerSelection);
+                    b.removeEventListener('touchstart', handleAnswerSelection);
+                    b.style.pointerEvents = 'none';
+                });
+            }
+            
+            saveProgress();
+        }
+
+        function skipQuestion() {
+            playSound('click');
+            const questionIndex = currentQuestionIndex;
+            
+            userAnswersStatus[questionIndex] = 3;
+            updateScoreCounter();
+            updateQuestionList();
+            
+            const feedbackDiv = document.createElement('div');
+            feedbackDiv.className = 'feedback incorrect';
+            feedbackDiv.innerHTML = '<i class="fas fa-forward"></i> Pitanje je preskočeno. Možeš se vratiti kasnije.';
+            
+            const optionsContainer = document.querySelector('.options') || document.querySelector('.true-false');
+            if (optionsContainer) {
+                optionsContainer.parentNode.insertBefore(feedbackDiv, optionsContainer.nextSibling);
+            }
+            
+            if (currentQuestionSet[questionIndex].type === 'mc') {
+                document.querySelectorAll(`.option[data-question="${questionIndex}"]`).forEach(opt => {
+                    opt.style.pointerEvents = 'none';
+                });
+            } else {
+                document.querySelectorAll(`.tf-btn[data-question="${questionIndex}"]`).forEach(b => {
+                    b.style.pointerEvents = 'none';
+                });
+            }
+            
+            saveProgress();
+            
+            if (questionIndex < currentQuestionSet.length - 1) {
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    showQuestion(currentQuestionIndex);
+                    updateProgressBar();
+                }, 800);
+            } else {
+                submitBtn.style.display = 'inline-block';
+            }
+        }
+
+        function updateProgressBar() {
+            const progress = ((currentQuestionIndex + 1) / currentQuestionSet.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            currentQuestionElement.textContent = currentQuestionIndex + 1;
+            totalQuestionsElement.textContent = currentQuestionSet.length;
+            progressPercent.textContent = Math.round(progress) + '%';
+        }
+
+        function updateScoreCounter() {
+            let correct = 0;
+            let incorrect = 0;
+            let skipped = 0;
+            
+            userAnswersStatus.forEach(status => {
+                if (status === 1) correct++;
+                if (status === 2) incorrect++;
+                if (status === 3) skipped++;
+            });
+            
+            correctCount.textContent = correct;
+            incorrectCount.textContent = incorrect;
+            skippedCount.textContent = skipped;
+        }
+
+        function updateNavigation() {
+            prevBtn.style.display = currentQuestionIndex === 0 ? 'none' : 'inline-block';
+            
+            if (currentQuestionIndex === currentQuestionSet.length - 1) {
+                nextBtn.textContent = 'Završi';
+                submitBtn.style.display = 'inline-block';
+            } else {
+                nextBtn.textContent = 'Sljedeće';
+                if (userAnswersStatus[currentQuestionIndex] === 0) {
+                    submitBtn.style.display = 'none';
+                }
+            }
+            
+            skipBtn.style.display = userAnswersStatus[currentQuestionIndex] !== 0 ? 'none' : 'inline-block';
+        }
+
+        function showPreviousQuestion(e) {
+            if (e) e.preventDefault();
+            playSound('click');
+            
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion(currentQuestionIndex);
+                updateProgressBar();
+            }
+        }
+
+        function showNextQuestion(e) {
+            if (e) e.preventDefault();
+            playSound('click');
+            
+            if (currentQuestionIndex < currentQuestionSet.length - 1) {
+                currentQuestionIndex++;
+                showQuestion(currentQuestionIndex);
+                updateProgressBar();
+            } else {
+                submitQuiz(e);
+            }
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (!isPaused) {
+                    const now = new Date();
+                    const diff = Math.floor((now - startTime) / 1000);
+                    const minutes = Math.floor(diff / 60);
+                    const seconds = diff % 60;
+                    timeDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                }
+            }, 1000);
+        }
+
+        function saveProgress() {
+            const quizProgress = {
+                questions: currentQuestionSet,
+                answers: userAnswers,
+                status: userAnswersStatus,
+                marked: markedQuestions,
+                currentIndex: currentQuestionIndex,
+                totalQuestions: totalQuestions,
+                totalPauseTime: totalPauseTime + (isPaused ? new Date() - startTime : 0),
+                timestamp: new Date().getTime()
+            };
+            localStorage.setItem('savedQuiz', JSON.stringify(quizProgress));
+        }
+
+        function submitQuiz(e) {
+            if (e) e.preventDefault();
+            playSound('click');
+            
+            clearInterval(timerInterval);
+            calculateAndShowResults();
+        }
+
+        function calculateAndShowResults() {
+            let score = 0;
+            let correct = 0;
+            let incorrect = 0;
+            let skipped = 0;
+            
+            currentQuestionSet.forEach((question, index) => {
+                const userAnswer = userAnswers[index];
+                const status = userAnswersStatus[index];
+                
+                if (status === 1) {
+                    score++;
+                    correct++;
+                } else if (status === 2) {
+                    incorrect++;
+                } else if (status === 3) {
+                    skipped++;
+                } else if (userAnswer !== null) {
+                    if (question.type === 'mc') {
+                        if (userAnswer === question.correctIndex) {
+                            score++;
+                            correct++;
+                            userAnswersStatus[index] = 1;
+                        } else {
+                            incorrect++;
+                            userAnswersStatus[index] = 2;
+                        }
+                    } else {
+                        if (userAnswer === question.correctAnswer) {
+                            score++;
+                            correct++;
+                            userAnswersStatus[index] = 1;
+                        } else {
+                            incorrect++;
+                            userAnswersStatus[index] = 2;
+                        }
+                    }
+                } else {
+                    skipped++;
+                    userAnswersStatus[index] = 3;
+                }
+            });
+            
+            const totalTime = Math.floor((new Date() - startTime) / 1000);
+            const percentage = Math.round((score / currentQuestionSet.length) * 100);
+            
+            // Ažuriraj statistiku
+            stats.quizzesTaken++;
+            stats.totalCorrect += correct;
+            stats.totalIncorrect += incorrect;
+            stats.totalSkipped += skipped;
+            stats.totalTime += totalTime;
+            stats.totalQuestionsAnswered += currentQuestionSet.length;
+            stats.avgTimePerQuestion = stats.totalTime / stats.totalQuestionsAnswered;
+            
+            if (percentage > stats.bestPercentage) {
+                stats.bestPercentage = percentage;
+                stats.bestScore = score;
+            }
+            
+            saveStats();
+            showResults(score, correct, incorrect, skipped, totalTime, percentage);
+            localStorage.removeItem('savedQuiz');
+        }
+
+        function showResults(score, correct, incorrect, skipped, totalTime, percentage) {
+            quizContainer.style.display = 'none';
+            results.style.display = 'block';
+            document.body.classList.remove('quiz-active');
+            backHomeBtn.style.display = 'none';
+            
+            document.getElementById('score').textContent = `${score}/${currentQuestionSet.length}`;
+            document.getElementById('percentage').textContent = `${percentage}%`;
+            
+            let message = '';
+            if (percentage >= 90) message = '🎉 Odlično! Izvanredno poznavanje gradiva!';
+            else if (percentage >= 75) message = '👍 Vrlo dobro! Dobro poznajete gradivo.';
+            else if (percentage >= 60) message = '😊 Dobar rezultat! Možete još malo da uvježbate.';
+            else if (percentage >= 40) message = '😐 Propušteno! Potrebno je ponoviti gradivo.';
+            else message = '📚 Potrebno je ozbiljnije pristupiti učenju.';
+            
+            document.getElementById('message').textContent = message;
+            
+            const resultStats = document.getElementById('resultStats');
+            resultStats.innerHTML = `
+                <div class="stat-box stat-correct">
+                    <div class="stat-number">${correct}</div>
+                    <div class="stat-label">Tačnih</div>
+                </div>
+                <div class="stat-box stat-incorrect">
+                    <div class="stat-number">${incorrect}</div>
+                    <div class="stat-label">Netačnih</div>
+                </div>
+                <div class="stat-box stat-skipped">
+                    <div class="stat-number">${skipped}</div>
+                    <div class="stat-label">Preskočenih</div>
+                </div>
+                <div class="stat-box stat-time">
+                    <div class="stat-number">${Math.floor(totalTime / 60)}:${(totalTime % 60).toString().padStart(2, '0')}</div>
+                    <div class="stat-label">Ukupno vrijeme</div>
+                </div>
+            `;
+            
+            const questionReview = document.getElementById('questionReview');
+            questionReview.innerHTML = '<h3 style="margin-bottom: 15px;"><i class="fas fa-list-check"></i> Pregled pitanja</h3>';
+            
+            currentQuestionSet.forEach((question, index) => {
+                const status = userAnswersStatus[index];
+                let statusText = '';
+                let statusClass = '';
+                let answerText = '';
+                
+                if (status === 1) {
+                    statusText = 'Tačno';
+                    statusClass = 'correct';
+                } else if (status === 2) {
+                    statusText = 'Netačno';
+                    statusClass = 'incorrect';
+                } else if (status === 3) {
+                    statusText = 'Preskočeno';
+                    statusClass = 'skipped';
+                }
+                
+                if (question.type === 'mc') {
+                    const userAnswerIndex = userAnswers[index];
+                    if (userAnswerIndex !== null) {
+                        const userAnswerText = question.shuffledOptions[userAnswerIndex];
+                        const correctAnswerText = question.shuffledOptions[question.correctIndex];
+                        answerText = `Tvoj odgovor: ${String.fromCharCode(65 + userAnswerIndex)}) ${userAnswerText}`;
+                        if (status === 2) {
+                            answerText += `<br>Tačan odgovor: ${String.fromCharCode(65 + question.correctIndex)}) ${correctAnswerText}`;
+                        }
+                    } else {
+                        answerText = 'Nisi odgovorio na ovo pitanje';
+                    }
+                } else {
+                    const userAnswer = userAnswers[index];
+                    if (userAnswer !== null) {
+                        answerText = `Tvoj odgovor: ${userAnswer ? 'TAČNO' : 'NETAČNO'}`;
+                        if (status === 2) {
+                            answerText += `<br>Tačan odgovor: ${question.correctAnswer ? 'TAČNO' : 'NETAČNO'}`;
+                        }
+                    } else {
+                        answerText = 'Nisi odgovorio na ovo pitanje';
+                    }
+                }
+                
+                const reviewItem = document.createElement('div');
+                reviewItem.className = `review-item ${statusClass}`;
+                reviewItem.innerHTML = `
+                    <div class="review-question">
+                        <strong>Pitanje ${index + 1}:</strong> ${question.question}
+                    </div>
+                    <div class="review-answer">
+                        ${answerText}<br>
+                        <small><strong>Status:</strong> ${statusText}</small>
+                    </div>
+                `;
+                questionReview.appendChild(reviewItem);
+            });
+        }
+
+        function restartQuiz(e) {
+            if (e) e.preventDefault();
+            playSound('click');
+            
+            startScreen.style.display = 'block';
+            quizContainer.style.display = 'none';
+            results.style.display = 'none';
+            document.body.classList.remove('quiz-active');
+            backHomeBtn.style.display = 'none';
+            clearInterval(timerInterval);
+            timeDisplay.textContent = '00:00';
+            currentQuestionIndex = 0;
+            
+            const savedQuiz = localStorage.getItem('savedQuiz');
+            if (savedQuiz) {
+                continueBtn.style.display = 'inline-block';
+            } else {
+                continueBtn.style.display = 'none';
+            }
+            
+            updateStatsDisplay();
+        }
+
+        // Pomoćne funkcije
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        // Inicijalizacija
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedNightMode = localStorage.getItem('nightMode') === 'true';
+            if (savedNightMode) {
+                document.body.classList.add('night-mode');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+            }
+            
+            const savedSound = localStorage.getItem('soundOn');
+            isSoundOn = savedSound === null ? true : savedSound === 'true';
+            soundToggle.innerHTML = isSoundOn ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
+            
+            loadStats();
+            
+            const savedQuiz = localStorage.getItem('savedQuiz');
+            if (savedQuiz) {
+                continueBtn.style.display = 'inline-block';
+            }
+            
+            if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream) {
+                document.body.classList.add('ios-device');
+            }
+            
+            restartQuiz();
+        });
+    </script>
+</body>
+</html>
